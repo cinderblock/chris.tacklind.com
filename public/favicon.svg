@@ -1,13 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Placeholder icon. Replace it with your own, then run `bun run icons`. -->
+  <!-- "CT" lettered in a drawing border: ink on vellum, or a blueprint in
+       dark mode. Edit it, then run `bun run icons`. -->
   <style>
-    #bg { fill: #2563eb; }
-    @media (prefers-color-scheme: dark) { #bg { fill: #3b82f6; } }
+    #bg { fill: #f2ede1; }
+    .ink { stroke: #1c2530; fill: none; }
+    .fill { fill: #1c2530; }
+    @media (prefers-color-scheme: dark) {
+      #bg { fill: #0d2742; }
+      .ink { stroke: #e3edf6; }
+      .fill { fill: #e3edf6; }
+    }
   </style>
-  <rect id="bg" width="512" height="512" rx="112"/>
-  <g fill="#ffffff">
-    <rect x="128" y="144" width="256" height="48" rx="24"/>
-    <rect x="128" y="232" width="200" height="48" rx="24"/>
-    <rect x="128" y="320" width="144" height="48" rx="24"/>
-  </g>
+  <rect id="bg" width="512" height="512" rx="96"/>
+  <rect class="ink" x="48" y="48" width="416" height="416" stroke-width="20"/>
+  <rect class="ink" x="78" y="78" width="356" height="356" stroke-width="6"/>
+  <!-- C -->
+  <path class="ink" d="M236 180 A84 84 0 1 0 236 332" stroke-width="34" stroke-linecap="butt"/>
+  <!-- T -->
+  <path class="ink" d="M262 180 H390 M326 180 V340" stroke-width="34"/>
 </svg>

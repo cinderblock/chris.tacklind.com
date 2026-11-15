@@ -1,29 +1,24 @@
 import { Link } from "react-router";
+import { SITE } from "~/site";
 import type { Route } from "./+types/404";
 
-export const meta: Route.MetaFunction = () => {
-  return [
-    { title: "Page Not Found" },
-    {
-      name: "description",
-      content: "The page you're looking for doesn't exist.",
-    },
-  ];
-};
+export const meta: Route.MetaFunction = () => [
+  { title: `Page not found · ${SITE.name}` },
+  { name: "description", content: "There's no page at this address." },
+  { name: "robots", content: "noindex" },
+];
 
 export default function NotFound() {
   return (
-    <main className="container">
-      <section className="hero">
+    <div className="frame">
+      <main className="page lost">
+        <p className="mono eyebrow">Sheet not found</p>
         <h1>404</h1>
-        <p className="tagline">Page Not Found</p>
-        <p className="intro">
-          The page you're looking for doesn't exist or has been moved.
+        <p>There's no page at this address.</p>
+        <p>
+          <Link to="/">Go back home</Link>
         </p>
-        <Link to="/" className="back-link">
-          Go back home
-        </Link>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }
