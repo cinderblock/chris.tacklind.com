@@ -1,0 +1,5 @@
+# Cloudflare Workers static-assets headers.
+# Draft: keep the site out of search results. Remove this rule (and set
+# SITE.draft to false in app/site.ts) when Chris signs off on the page.
+/*
+  X-Robots-Tag: noindex

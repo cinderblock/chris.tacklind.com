@@ -2,10 +2,21 @@ import type { MetaDescriptor } from "react-router";
 
 // Facts about the site that more than one page uses.
 export const SITE = {
-  name: "My Site",
+  name: "Chris Tacklind",
   /** The production origin, without a trailing slash. */
-  url: "https://example.com",
-  description: "A static site built with React Router and Vite.",
+  url: "https://chris.tacklind.com",
+  description:
+    "Chris Tacklind is named as an inventor on 35 patents and patent applications, starting with Hewlett-Packard's thermal inkjet printer in 1981.",
+  email: "chris@tacklind.com",
+  /** TWILL Technology, where the project stories live. */
+  twill: "https://twilltech.com",
+  /**
+   * True until Chris has written his own words and signed off. While true,
+   * the page shows "to be written" notes where his text goes, and asks search
+   * engines not to index it (see also public/_headers). When false, those
+   * notes and any section still without text disappear.
+   */
+  draft: true,
 } as const;
 
 /**
@@ -27,6 +38,7 @@ export function pageMeta({
   return [
     { title },
     { name: "description", content: description },
+    ...(SITE.draft ? [{ name: "robots", content: "noindex" }] : []),
     { tagName: "link", rel: "canonical", href: url },
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: SITE.name },

@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:5296",
     trace: "on-first-retry",
   },
   projects: [
@@ -26,8 +26,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "bun run dev",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI,
+    command: "bun run dev --port 5296 --strictPort",
+    url: "http://localhost:5296",
+    // Never reuse: another project's dev server may hold the port.
+    reuseExistingServer: false,
   },
 });

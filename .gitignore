@@ -35,3 +35,7 @@ playwright/.cache/
 
 # Misc
 *.tsbuildinfo
+
+# Working notes for agents; kept local (this repo is public)
+plans/
+screenshots/
