@@ -6,6 +6,7 @@
     "dev": "react-router dev",
     "build": "react-router build && bun scripts/check-build.ts",
     "preview": "wrangler dev",
+    "deploy": "wrangler deploy",
     "icons": "bun scripts/icons.ts",
     "shots": "bun scripts/shots.ts",
     "test": "playwright test",
@@ -27,6 +28,7 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@react-router/dev": "^8.5.0",
+    "@types/bun": "^1.4.5",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -34,6 +36,7 @@
     "oxfmt": "^0.74.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
-    "wrangler": "^4.162.0"
+    "vite-imagetools": "^12.0.2",
+    "wrangler": "^4.172.1"
   }
 }

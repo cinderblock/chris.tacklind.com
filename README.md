@@ -24,9 +24,10 @@ Started from [cinderblock/ssg-base](https://github.com/cinderblock/ssg-base)
 bun install
 bun run dev          # http://localhost:5173 (append ?light or ?dark to force a theme)
 bun run typecheck
-bun run test         # Playwright: chromium, firefox, webkit (own dev server on :5296)
-bun run build        # → build/client/, then checks the 404 page
-bun run preview      # serve the build with wrangler (real 404s)
+bun run test         # Playwright: chromium, firefox, webkit (own dev server on :5296),
+                     # and "hosting": statuses and headers from wrangler dev on :5297
+bun run build        # → build/client/, then checks the 404 page and images
+bun run preview      # serve the build with wrangler on :5297 (real 404s, _headers)
 bun run shots        # with dev running: headless screenshots, light/dark × desktop/phone → screenshots/
 bun run icons        # re-render favicon PNGs and og.png after editing their SVGs
 ```
@@ -66,12 +67,36 @@ Google Patents. The drawings in `public/inventions/` are alpha-mask PNGs, so
 they take the theme's ink color. To add a patent, add an entry and its
 drawing (same format; copy from the TWILL repo's `public/inventions/`).
 
+### Images
+
+The patent drawings are CSS masks (`--img` in `Inventions.tsx`), not `<img>`s,
+so they're served from `public/` as they are. Any photo or screenshot shown
+with an `<img>` goes in `app/` and through `<Picture>` with a `?picture`
+import, which builds AVIF, WebP, and a fallback at several widths:
+
+```tsx
+import { Picture } from "~/components/Picture";
+import photo from "~/images/photo.jpg?picture";
+
+<Picture src={photo} alt="Chris at the bench" />;
+```
+
+`bun run build` fails on an `<img>` without `width` and `height`, or a raster
+`<img>` that skipped the optimiser. See
+[ssg-base's README](https://github.com/cinderblock/ssg-base#images) for the
+details.
+
+Files are LF on disk, even on Windows: oxfmt enforces LF, and
+`.gitattributes` checks files out that way.
+
 ## Deploy
 
 Cloudflare **Workers Builds** builds every push: `master` becomes the
 production version, other branches get preview URLs. `wrangler.jsonc` serves
-`build/client` as static assets with `404-page` not-found handling. The GitHub
-Actions workflow only checks the code (format, types, tests, build).
+`build/client` as static assets with `404-page` not-found handling and no
+trailing slashes; `public/_headers` adds security headers, the draft
+`noindex`, and long caching for `/assets/`. The GitHub Actions workflow only
+checks the code (format, types, tests, build) and deploys nothing.
 
 Workers Builds settings:
 
