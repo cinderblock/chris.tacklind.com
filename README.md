@@ -94,8 +94,9 @@ Files are LF on disk, even on Windows: oxfmt enforces LF, and
 Cloudflare **Workers Builds** builds every push: `master` becomes the
 production version, other branches get preview URLs. `wrangler.jsonc` serves
 `build/client` as static assets with `404-page` not-found handling and no
-trailing slashes; `public/_headers` adds security headers, the draft
-`noindex`, and long caching for `/assets/`. The GitHub Actions workflow only
+trailing slashes; `public/_headers` adds security headers and the draft
+`noindex` (and deliberately no `immutable` cache for `/assets/`: it would
+also pin the 404 for an asset requested just after a deploy). The GitHub Actions workflow only
 checks the code (format, types, tests, build) and deploys nothing.
 
 Workers Builds settings:
