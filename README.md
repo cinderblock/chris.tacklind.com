@@ -194,9 +194,10 @@ or changed images slow the build.
 
 ## Development Tips
 
-- Files stay **LF on disk, even on Windows** with `core.autocrlf=true`: oxfmt
-  enforces LF, so converting a file to CRLF fails `fmt:check` (and `bun run fmt`
-  converts it back). Don't "fix" line endings in this repo or sites made from it.
+- Files are **LF on disk, even on Windows** with `core.autocrlf=true`: oxfmt
+  enforces LF, so `.gitattributes` checks files out with LF (`eol=lf`), and a
+  CRLF file fails `fmt:check` (`bun run fmt` converts it back). Don't "fix" line
+  endings in this repo or sites made from it.
 - Append `?light` to any URL during development to force light mode (e.g., `http://localhost:5173/?light`).
 - `public/favicon.svg` adapts to the user's light/dark mode preference with a
   `prefers-color-scheme` media query inside the SVG. The PNGs use its light
