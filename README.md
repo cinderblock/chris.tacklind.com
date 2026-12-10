@@ -7,6 +7,8 @@ A boilerplate for static sites built with React Router 8, Vite, and TypeScript.
 - **React 19** + **React Router 8** — UI and routing, prerendered to static HTML
 - **Vite 8** — build tool and dev server
 - **TypeScript 7** — strict mode
+- **vite-imagetools** (sharp) — images converted to AVIF and WebP at several
+  widths at build time, shown with `<Picture>`
 - **Bun** — package manager and runtime
 - **Playwright** — end-to-end testing
 - **oxfmt** + **lefthook** — code formatting and pre-commit hooks
@@ -39,10 +41,15 @@ bun run dev
 app/
   root.tsx               — HTML shell: icons, theme color, layout
   site.ts                — Site name, URL, and description; pageMeta()
+  images.d.ts            — Types for `?picture` image imports
   routes.ts              — Route definitions
   routes/
     home.tsx             — Index page
     404.tsx              — Not found page (built as 404.html)
+  components/
+    Picture.tsx          — Optimised, responsive image
+  images/
+    social-card.png      — The home page's example image (`bun run icons`)
   styles/
     global.css           — Global styles (light/dark mode)
 assets/
@@ -57,6 +64,7 @@ scripts/
   icons.ts               — Renders the PNGs from the SVGs
 tests/
   home.spec.ts           — E2E tests
+  picture.spec.ts        — <Picture> tests
 ```
 
 ## Starting a New Site
@@ -66,7 +74,10 @@ tests/
 2. Replace `public/favicon.svg` with the site's icon, and edit `assets/og.svg`
    (the 1200×630 image shown when a link is shared). Then run `bun run icons`
    and commit the PNGs it writes.
-3. Replace the placeholder pages, and update `tests/` to match.
+3. Replace the placeholder pages, and update `tests/` to match. The home
+   page's social card image is an example of `<Picture>` (see
+   [Images](#images)); when you remove it, delete `app/images/social-card.png`,
+   its entry in `scripts/icons.ts`, and its test in `tests/picture.spec.ts`.
 4. Set up deployment (below).
 
 ## Deployment
@@ -142,6 +153,44 @@ repository variable, and set `--project-name` to the Pages project's name.
 
 Every route is prerendered to static HTML during the build (see
 `react-router.config.ts`).
+
+## Images
+
+Raster images (photos, screenshots) live in `app/`, not `public/`, and are
+shown with `<Picture>`. Importing one with `?picture` makes the build convert
+it with [vite-imagetools](https://github.com/JonasKruckenberg/imagetools) and
+sharp:
+
+```tsx
+import { Picture } from "~/components/Picture";
+import screenshot from "~/images/screenshot.png?picture";
+
+<Picture src={screenshot} alt="The dashboard" />;
+```
+
+- **Formats**: AVIF, WebP, and a fallback (PNG for a PNG source, JPEG
+  otherwise), each at widths of 640, 960, 1280, 1920, and 2560 pixels, never
+  wider than the source. Files are named by content hash in `/assets/`, and
+  metadata (EXIF, GPS) is removed.
+- **Markup**: a `<picture>` with a `<source>` per format and an `<img>` with
+  the source's `width` and `height`, so the page doesn't shift as it loads.
+  The `img` rule in `global.css` scales it down to fit.
+- **Loading**: lazy and async by default. Give the largest image above the fold
+  `priority` to load it right away at high priority (`fetchpriority="high"`).
+- **`sizes`**: defaults to the full viewport width, up to the image's own
+  width. Pass the width it's really shown at (e.g.
+  `sizes="(min-width: 800px) 736px, 100vw"`) so phones don't fetch a desktop
+  file. For a screenshot taken at 2×, that's half its pixel width.
+- **Per image**: directives before `picture` override the preset, e.g.
+  `./logo.png?w=200;400&picture`. `picture` must come last in the query for
+  TypeScript to type it. The preset is in `vite.config.ts`; the directives are
+  in the [imagetools docs](https://github.com/JonasKruckenberg/imagetools/blob/main/docs/directives.md).
+
+`bun run build` fails if a page has an `<img>` without `width` and `height`, or
+a raster image that isn't a `<Picture>` of a `?picture` import (one in
+`public/`, say). SVGs can be plain `<img>`s, with `width` and `height`.
+Converted images are cached in `node_modules/.cache/imagetools`, so only new
+or changed images slow the build.
 
 ## Development Tips
 
