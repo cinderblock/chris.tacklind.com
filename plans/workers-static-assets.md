@@ -40,8 +40,9 @@ only. Requested 2026-12-09 (from the sharedcopper.com migration thread).
 - `public/_headers` is new (the template had none): sharedcopper.com's
   security headers minus `form-action 'none'` (template sites may post forms to
   third parties) and minus HSTS `includeSubDomains` (a site's subdomains may
-  not all be HTTPS); plus `immutable` caching for `/assets/*`. No
-  `script-src`: React Router writes inline scripts into each page.
+  not all be HTTPS). No `script-src`: React Router writes inline scripts
+  into each page. No `immutable` caching for `/assets/*` (it was there at
+  first; see Findings).
 - Tests: a `hosting` Playwright project (`tests/hosting.spec.ts`, API requests
   only) against a second web server, `bun run build && bun run preview`. CI
   runs `--project=chromium --project=hosting`.
@@ -66,7 +67,18 @@ only. Requested 2026-12-09 (from the sharedcopper.com migration thread).
   header; `/nonexistent-page` and `/deep/nonexistent-page` 404 with the
   not-found page; `/index.html` 307 to `/`; `/404.html` 307 to `/404`;
   `/_headers` 404 (parsed, not served); `/assets/*.js`
-  `Cache-Control: public, max-age=31536000, immutable`.
+  `Cache-Control: public, max-age=0, must-revalidate` with an ETag (304 on
+  `If-None-Match`).
+- 2026-12-10: removed the `/assets/*` `Cache-Control: public,
+  max-age=31536000, immutable` rule. `_headers` rules apply to every
+  response on the path, so `wrangler dev` sent it on the 404 for
+  `/assets/does-not-exist-123.js` too. Reported from empyreangate.org's
+  update thread: on its Preview, fresh HTML right after a Workers Builds
+  deploy asked for `/assets/manifest-<hash>.js` and got a 404 while other
+  requests already got 200 (twice on 2026-10-15). A reload fixes that today;
+  with the rule, the browser could keep the 404 for a year and never
+  hydrate. The `hosting` test now checks a missing asset's 404 isn't
+  immutable. Checked under `wrangler dev` only, not on a real deploy.
 - `/__spa-fallback` serves React Router's SPA fallback page with a 200, as it
   did on Pages. Harmless; left alone.
 - `wrangler deploy --dry-run` reads the 24 build files and reports no
