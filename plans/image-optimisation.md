@@ -62,7 +62,8 @@ rely on this). Don't touch the sharedcopper.com repo.
        server). 36/36 pass in Chromium, Firefox, and WebKit.
 5. [x] README "Images" section.
 6. [x] Checks pass (fmt:check, typecheck, build, test); committed.
-7. [ ] **Current:** ask before pushing.
+7. [x] Landed on master (no PR, at the user's request), with the Workers
+       hosting commit on top; pushed.
 
 ## Findings / gotchas
 
@@ -93,5 +94,4 @@ rely on this). Don't touch the sharedcopper.com repo.
 
 ## Open questions
 
-1. Push `feat/image-optimisation` (with master's unpushed commit under it)?
-   Recommendation: yes, as a PR to master. ssg-base is public, so CI is free.
+None.
