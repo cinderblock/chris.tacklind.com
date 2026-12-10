@@ -67,9 +67,12 @@ test.describe("Home page", () => {
     page,
   }) => {
     const first = [...INVENTIONS].sort((a, b) => a.year - b.year)[0];
-    await page.locator("button.sheet").first().click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    // A click before React hydrates the page does nothing, so retry it.
+    await expect(async () => {
+      await page.locator("button.sheet").first().click();
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass();
     await expect(dialog.getByRole("heading")).toHaveText(first.title);
     await expect(
       dialog.getByRole("link", { name: /Google Patents/ }),
